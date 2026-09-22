@@ -1,4 +1,4 @@
-// Map bounds, tile calibration and SPH-2 ranges: apollyon-sys/wardogs-calculator.
+// Map bounds and tile calibration: apollyon-sys/wardogs-calculator.
 export const maps = {
   bakurani: { name: 'Bakurani', minX: 23.35, maxX: 133.60, minY: 19.34, maxY: 129.65 },
   ozeti: { name: 'Ozeti', minX: 57.58, maxX: 143.07, minY: 21.81, maxY: 99.56 },
@@ -53,7 +53,7 @@ export const spawnAreas = {
 export const weapons = {
   // User-confirmed adjustment stop in 20260915002406_1.jpg: center ~877 MIL, ~120 m.
   mortar: { en: 'L81 Mortar', zh: 'L81 迫击炮', min: 120, max: 684 },
-  sph2: { en: 'SPH-2', zh: 'SPH-2 自行炮', min: 780, max: 2629 },
+  sph2: { en: 'SPH-2', zh: 'SPH-2 自行炮', min: 780-45*164/264, max: 2630 },
 };
 // Game sight labels transcribed from the seven 20260915 screenshots; see README.
 export const mortarScale = [[80,950],[110,900],[132,850],[187,800],[240,750],[290,700],[340,650],[385,600],[430,550],[470,500],[510,450],[545,400],[578,350],[609,300],[637,250],[661,200],[684,150]];
@@ -71,6 +71,50 @@ export function mortarRange(mil) {
   const i=Math.max(1,found<0 ? mortarScale.length-1 : found);
   const [a,ma]=mortarScale[i-1], [b,mb]=mortarScale[i];
   return a+(b-a)*(mil-ma)/(mb-ma);
+}
+
+// SPH-2 printed labels at 10 MIL intervals, 20 through 1400; 2026-09-22 screenshots.
+// See docs/sph2-scale.md for the table and measured adjustment stops.
+export const sph2Scale = [
+  1186,1236,1287,1338,1388,1436,1485,1532,1580,1624,
+  1669,1712,1753,1795,1834,1872,1910,1946,1981,2016,
+  2048,2080,2111,2140,2169,2197,2224,2250,2274,2298,
+  2320,2343,2363,2384,2403,2422,2439,2456,2471,2487,
+  2501,2514,2527,2539,2550,2560,2570,2579,2587,2594,
+  2601,2607,2612,2617,2620,2624,2626,2628,2629,2630,
+  2629,2629,2627,2625,2622,2619,2614,2609,2604,2598,
+  2591,2584,2575,2567,2557,2547,2536,2525,2513,2501,
+  2487,2474,2459,2444,2429,2412,2395,2378,2360,2341,
+  2322,2302,2282,2261,2239,2217,2194,2171,2147,2122,
+  2097,2071,2045,2018,1991,1963,1934,1905,1875,1845,
+  1814,1783,1750,1718,1685,1651,1617,1582,1547,1511,
+  1475,1438,1400,1363,1324,1285,1246,1206,1165,1124,
+  1083,1041,998,956,912,868,824,780,735,
+].map((range,i)=>[20+i*10,range]);
+export const sph2Stops = {min:30+10*130/264,max:1390+10*164/264};
+export function sph2Range(mil) {
+  if(!Number.isFinite(mil)||mil<20||mil>1400)return null;
+  const i=Math.min(sph2Scale.length-2,Math.floor((mil-20)/10));
+  const [a,ra]=sph2Scale[i],[b,rb]=sph2Scale[i+1];
+  return ra+(rb-ra)*(mil-a)/(b-a);
+}
+export function sph2Mils(distance) {
+  if(!Number.isFinite(distance)||distance<weapons.sph2.min-1e-7||distance>2630+1e-7)return [];
+  distance=Math.max(weapons.sph2.min,Math.min(2630,distance));
+  const results=[];
+  // One representative per branch. Rounded 2629 m labels span 620–630 MIL;
+  // choose 620, and merge the two branches at the 610 MIL peak.
+  for(const [start,end] of [[0,59],[59,sph2Scale.length-1]]) {
+    for(let i=start;i<end;i++) {
+      const [a,ra]=sph2Scale[i],[b,rb]=sph2Scale[i+1];
+      if(distance<Math.min(ra,rb)||distance>Math.max(ra,rb))continue;
+      const mil=ra===rb?a:a+(b-a)*(distance-ra)/(rb-ra);
+      if(mil<sph2Stops.min-1e-7||mil>sph2Stops.max+1e-7)continue;
+      if(!results.some(value=>Math.abs(value-mil)<1e-7))results.push(mil);
+      break;
+    }
+  }
+  return results;
 }
 export const markerTypes = {
   observe: { zh:'观察点', en:'Observ', color:'#b8daf0', path:'M-8 0Q0-10 8 0Q0 10-8 0ZM-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0' },

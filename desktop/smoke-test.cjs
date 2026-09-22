@@ -150,6 +150,28 @@ module.exports=async({mapWindow:map,sightWindow:sight,command,state,allowedFile,
   await check(map,"document.getElementById('target-y').value='70';document.getElementById('target-y').dispatchEvent(new Event('input',{bubbles:true}))");await settle();
   await command('sight');await check(sight,'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
   assert.equal(await check(sight,"document.querySelectorAll('[data-mil]').length"),0,'Out-of-range targets must not display aiming marks');
+  await check(map,`(()=>{const $=id=>document.getElementById(id);$('weapon').value='sph2';$('weapon').dispatchEvent(new Event('change'));$('target-y').value='85.01';$('target-y').dispatchEvent(new Event('input',{bubbles:true}));if(document.body.classList.contains('navigation-mode'))$('navigation').click();})()`);await settle();
+  await check(sight,'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+  assert(await check(map,"/420.0 MIL.*810.0 MIL/.test(document.getElementById('mil-solutions').textContent)"),'Both SPH-2 solutions must be visible');
+  assert(Math.abs(await check(map,"Number(document.querySelector('#distance-ruler svg').dataset.aimMil)")-420)<1e-6,'Web sight must select lower MIL');
+  assert(Math.abs(await check(sight,"Number(document.getElementById('sight').dataset.aimMil)")-420)<1e-6,'Desktop sight must select lower MIL');
+  assert.deepEqual(await check(sight,"[...document.querySelectorAll('[data-mil]')].map(p=>Number(p.dataset.mil))"),[410,420,430]);
+  const sph2Ys=await check(sight,"[...document.querySelectorAll('[data-mil]')].map(p=>Number(p.getAttribute('d').split(' ')[1].split('v')[0]))");
+  assert(Math.abs(sph2Ys[1]-sph2Ys[0]-264)<1e-7,'SPH-2 spacing must match 264 px per 10 MIL');
+  fs.writeFileSync(path.join(output,'sph2-map.png'),(await map.webContents.capturePage()).toPNG());
+  fs.writeFileSync(path.join(output,'sph2-sight.png'),(await sight.webContents.capturePage()).toPNG());
+  await command('compact');await settle();
+  assert(await check(map,"document.getElementById('mil-solutions').getBoundingClientRect().height>0&&/420.0 MIL.*810.0 MIL/.test(document.getElementById('mil-solutions').textContent)"),'Compact panel must display both SPH-2 solutions');
+  fs.writeFileSync(path.join(output,'sph2-compact.png'),(await map.webContents.capturePage()).toPNG());
+  await command('compact');await settle();
+  for(const [distance,expected] of [[1000,1],[1261,1],[1262,2],[2630,1],[2631,0],[752,0]]){
+    await check(map,`document.getElementById('target-y').value='${60+distance/100}';document.getElementById('target-y').dispatchEvent(new Event('input',{bubbles:true}))`);await settle();
+    await check(sight,'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+    const text=await check(map,"document.getElementById('mil-solutions').textContent");
+    assert.equal((text.match(/\d+\.\d MIL/g)||[]).length,expected,`SPH-2 solution count at ${distance} m`);
+    assert.equal(await check(sight,"document.querySelectorAll('[data-mil]').length"),expected?3:0,`SPH-2 sight availability at ${distance} m`);
+    if(distance===1000)assert(await check(sight,"Number(document.getElementById('sight').dataset.aimMil)>1300"),'Short targets must use the single higher MIL solution');
+  }
   assert.deepEqual(state().shortcutErrors,[],'Native shortcut helper must start');
   assert(execFileSync(hotkeyPath,['--self-test'],{encoding:'utf8',windowsHide:true}).includes('PASS:'),'Held-prefix shortcuts must pass their input contracts');
   await check(map,`localStorage.setItem('mz-wardogs-v1',JSON.stringify({version:1,lang:'zh',mapId:'ozeti',defaultSavedInitialized:true,saved:[{id:'custom',name:'Camp',mapId:'ozeti',x:98,y:65}]}))`);
@@ -173,6 +195,6 @@ module.exports=async({mapWindow:map,sightWindow:sight,command,state,allowedFile,
   assert.deepEqual(await check(map,"JSON.parse(localStorage.getItem('mz-wardogs-v1')).saved.map(p=>p.id)"),['custom',...restored],'Version 3 restores excluded towers without duplicating the custom church or resurrecting deleted presets');
   assert(await check(map,"!!document.querySelector('[data-landmark=southwest-church]')&&!document.querySelector('[data-control-zone]')"),'Southwest Church appears with control-zone boundaries hidden');
   assert(await check(map,"[...document.querySelectorAll('[data-tower] rect')].every(p=>p.getAttribute('fill')==='#e8d79b')"),'All towers use their normal color');
-  console.log('PASS: offline maps, sandbox, solution relay, calibrated sight, interaction/hide, opacity, navigation, compact mode, shortcuts.');
+  console.log('PASS: offline maps, sandbox, solution relay, calibrated L81/SPH-2 sights, dual/single MIL, interaction/hide, opacity, navigation, compact mode, shortcuts.');
   console.log('Screenshots: '+output+'; loaded assets: '+root);
 };

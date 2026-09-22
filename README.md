@@ -2,13 +2,13 @@
 
 **Artillery · Map · Nav** — 手机优先的中英双语 WARDOGS 炮击计算、地图标记与道路导航工具。网页版使用原生 HTML / CSS / JavaScript，无框架、构建步骤或运行时依赖。
 
-塔位、地标、控制区以及三张地图的出生区与出生点坐标采用本项目游戏截图测量。地图影像、坐标标定、向日葵教堂名称及 SPH-2 参考射程保留相应来源，完整数值与测量方法见下文。
+塔位、地标、控制区以及三张地图的出生区与出生点坐标采用本项目游戏截图测量。地图影像、坐标标定、向日葵教堂名称保留相应来源；SPH-2 距离与 MIL 采用 2026-09-22 的游戏瞄具截图，完整数值与测量方法见下文。
 
 **[在线体验 →](https://mqzh.science/wdtool/)**
 
 ## Windows 悬浮版
 
-Windows 悬浮版提供置顶地图、鼠标穿透和全屏 L81 辅助准星，支持比例与位置校准，与网页版共用地图、道路和计算代码。便携版运行无需 Node.js；从源码运行可使用 `Start Overlay.cmd`。详见 [Overlay 使用与构建说明](desktop/README.md)。
+Windows 悬浮版提供置顶地图、鼠标穿透和全屏 L81 / SPH-2 辅助准星，支持比例与位置校准，与网页版共用地图、道路和计算代码。便携版运行无需 Node.js；从源码运行可使用 `Start Overlay.cmd`。详见 [Overlay 使用与构建说明](desktop/README.md)。
 
 ### 游戏内效果示例
 
@@ -181,7 +181,7 @@ Bakurani 出生区依据 `20260915093804_1.jpg` 至 `20260915093923_1.jpg` 中�
 | 本项目使用的内容 | 上游来源与处理方式 |
 | --- | --- |
 | 地图坐标边界、瓦片与游戏坐标换算参数 | 来自该提交的 [maps/](https://github.com/apollyon-sys/wardogs-calculator/tree/ef7cf2d8cb637532b1595b634b87469be6f507b4/maps)，选取所需字段。 |
-| SPH-2 的最小 / 最大射程 | 来自该提交的 [data/weapons.json](https://github.com/apollyon-sys/wardogs-calculator/blob/ef7cf2d8cb637532b1595b634b87469be6f507b4/data/weapons.json)，从千米换算为米。 |
+| SPH-2 距离 / MIL 与射程 | 2026-09-22 的 73 张游戏截图；[完整刻度与限位测量](docs/sph2-scale.md)。 |
 | 地图瓦片 | 从上游地图配置中的 `assets.wardogs-artillery.com/releases/assets-v1/` 资源地址一次性取得，原样保存在 [assets/maps/](assets/maps/)，用于描路和校对。网页与桌面加载 [assets/maps-display/](assets/maps-display/) 中的压缩副本。原图来源与 SHA-256 见[原图清单](assets/maps/manifest.json)，压缩参数和文件校验值见[显示资源清单](assets/maps-display/manifest.json)。 |
 
 上游原创代码采用 [MIT License](https://github.com/apollyon-sys/wardogs-calculator/blob/ef7cf2d8cb637532b1595b634b87469be6f507b4/LICENSE)；版权声明与许可证全文保留在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。WARDOGS 地图影像及其他游戏素材归 BULKHEAD / 相应权利人所有，不属于该 MIT 许可范围。
@@ -209,9 +209,9 @@ WARDOGS 名称、商标、地图影像及其他游戏素材归各自权利人所
 | 武器 | 参考射程 |
 | --- | --- |
 | L81 Mortar | 120–684 m |
-| SPH-2 | 780–2629 m |
+| SPH-2 | 约 752–2630 m |
 
-L81 最小射程约为 120 m，根据调节限位处的中央准星读数估算；SPH-2 射程来自「致谢与来源」中的社区数据。射程尚未经落点测试。计算使用平面距离，不包含地形高度和仰角修正。
+L81 最小射程约为 120 m，根据调节限位处的中央准星读数估算；SPH-2 最小射程约为 752 m，按调节限位处的中央准星估算，最大截图读数为 2630 m（610 MIL）。射程尚未经落点测试。计算使用平面距离，不包含地形高度和仰角修正。
 
 L81 专用瞄具在左侧显示距离和罗盘，右侧显示最近的三档刻度。RNG 为距离（米），MIL 为游戏瞄具刻度；目标距离对应中央准星。完整 17 档数据取自 2026-09-15 的游戏瞄具截图。
 
@@ -249,7 +249,7 @@ L81 专用瞄具在左侧显示距离和罗盘，右侧显示最近的三档刻�
 
 刻度随目标距离上下移动，每 50 MIL 等距排列。视窗始终显示最近的三档已知刻度，端点处使用首三档或末三档。
 
-仅在相邻截图读数之间线性插值，用于定位中心；刻线上的数字始终使用上述原始读数。80–684 m（950–150 MIL）以外不外推，显示“超出截图刻度范围”。保留完整印刷刻度；射程判断及地图射程环使用 120–684 m，80/110 m 刻度不代表调节限位可达。这些是游戏瞄具标签，并非实际命中测试。SPH-2 不显示此瞄具。
+仅在相邻截图读数之间线性插值，用于定位中心；刻线上的数字始终使用上述原始读数。80–684 m（950–150 MIL）以外不外推，显示“超出截图刻度范围”。保留完整印刷刻度；射程判断及地图射程环使用 120–684 m，80/110 m 刻度不代表调节限位可达。这些是游戏瞄具标签，并非实际命中测试。SPH-2 使用独立的 10 MIL 刻度，详见下节。
 
 MIL 在此沿用游戏标签；毫弧度（mrad）是角度单位，1 mrad = 0.001 rad（[NIST SI 单位与前缀](https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes)）。角度单位定义不等于游戏的射程换算公式。
 
@@ -294,3 +294,11 @@ MIL 在此沿用游戏标签；毫弧度（mrad）是角度单位，1 mrad = 0.0
 ## Automatic website publishing
 
 Pushes to `main` trigger the `personal-website` publishing workflow via `.github/workflows/publish-website.yml`. Configure the Actions secret `WEBSITE_PUBLISH_TOKEN` with a fine-grained token restricted to `Firepanda415/personal-website`, granting **Actions: Read and write**. Local commits take effect after pushing. Renew this secret when the token expires.
+
+## SPH-2 双 MIL 瞄具
+
+SPH-2 已记录 20–1400 MIL 的全部 139 档截图读数。完整表格、截图文件名和两端限位计算见 [SPH-2 刻度记录](docs/sph2-scale.md)。在可调范围内，约 752–1261 m 只有较高 MIL 的一组解；约 1261–2630 m 通常有两组解，2630 m 处合并为 610 MIL。
+
+计算面板同时显示可用的两组 MIL，网页模拟瞄具与桌面全屏瞄具默认使用数值较低的一组。只有一组可用时使用该组，超出范围时显示提示。比如 2501 m 对应 420 / 810 MIL，默认瞄具使用 420 MIL。相邻刻度之间采用线性插值，不向调节限位以外外推。
+
+最大射程位于两端限位之间。无空气阻力、固定初速且发射点与落点等高的理想模型中，最大射程对应 45°；截图本身不能确认游戏的物理仰角或 MIL 换算。这里使用游戏读数，不把 610 MIL 解释为已测得的 45°。

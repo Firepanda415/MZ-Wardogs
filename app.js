@@ -1,5 +1,5 @@
 import { tileRoot, tileVersion } from './map-assets.mjs';
-import { maps, defaultSavedPositions, tileBounds, towers, landmarks, spawnPoints, spawnAreas, weapons, mortarRange, mortarMil, markerTypes, validMarker, parseCoordinate, validPoint, solution, heading, screenToWorld } from './core.mjs?v=landmarks-6';
+import { maps, defaultSavedPositions, tileBounds, towers, landmarks, spawnPoints, spawnAreas, weapons, mortarRange, mortarMil, sph2Mils, sph2Range, markerTypes, validMarker, parseCoordinate, validPoint, solution, heading, screenToWorld } from './core.mjs?v=sph2-1';
 import { roads as bakuraniRoads } from './roads-bakurani.mjs?v=roads-19';
 import { roads as ozetiRoads } from './roads-ozeti.mjs?v=roads-19';
 import { roads as zestafonaRoads } from './roads-zestafona.mjs?v=roads-19';
@@ -125,15 +125,29 @@ function update() {
     $('compass').append(tick);
   }
   $('distance-ruler').replaceChildren();
-  const mil=result && weaponId==='mortar' ? mortarMil(result.distance) : null;
-  $('distance-ruler').hidden = compactOverlay || !result || weaponId!=='mortar';
-  if(!compactOverlay && result && weaponId==='mortar') {
+  const isSph2=weaponId==='sph2';
+  const mils=result&&isSph2 ? sph2Mils(result.distance) : [];
+  const mil=isSph2 ? (mils[0]??null) : result ? mortarMil(result.distance) : null;
+  $('mil-solutions').hidden=!isSph2||!result;
+  $('mil-solutions').replaceChildren();
+  if(!mils.length)$('mil-solutions').textContent=lang==='zh'?'无可用 MIL':'No available MIL';
+  for(const [i,value] of mils.entries()){
+    const row=document.createElement('span');
+    row.textContent=`${i?(lang==='zh'?'另一组':'Alternative'):(lang==='zh'?'瞄具':'Sight')} ${value.toFixed(1)} MIL`;
+    $('mil-solutions').append(row);
+  }
+  const step=isSph2?10:50, spacing=isSph2?14.08:2.18;
+  const minMil=isSph2?20:150,maxFirst=isSph2?1380:850;
+  const rangeAt=isSph2?sph2Range:mortarRange;
+  $('distance-ruler').hidden = compactOverlay || !result;
+  if(!compactOverlay && result) {
     // ponytail: native SVG at screenshot coordinates; no fitted ballistics or extrapolated labels.
-    const first=mil===null ? 150 : Math.max(150,Math.min(850,Math.round(mil/50)*50-50));
-    const top=(mil===null ? 440 : Math.min(440,576+(first-mil)*2.18-24))-24;
-    const bottom=mil===null ? 732 : Math.max(712,576+(first+100-mil)*2.18+24);
-    const sight=svg('svg',{viewBox:`600 ${top} 848 ${bottom-top}`,role:'img','aria-label':lang==='zh' ? 'L81 游戏瞄具刻度' : 'L81 game sight scale'});
-    sight.append(svg('title',{},mil===null ? (lang==='zh' ? '距离超出截图刻度范围（80–684 m）' : 'Outside screenshot scale (80–684 m)') : `${Math.round(result.distance)} m · ${mil.toFixed(1)} MIL`));
+    const first=mil===null ? minMil : Math.max(minMil,Math.min(maxFirst,Math.round(mil/step)*step-step));
+    const top=(mil===null ? 440 : Math.min(440,576+(first-mil)*spacing-24))-24;
+    const bottom=mil===null ? 732 : Math.max(712,576+(first+2*step-mil)*spacing+24);
+    const sight=svg('svg',{viewBox:`600 ${top} 848 ${bottom-top}`,role:'img','aria-label':lang==='zh' ? `${isSph2?'SPH-2':'L81'} 游戏瞄具刻度` : `${isSph2?'SPH-2':'L81'} game sight scale`});
+    sight.append(svg('title',{},mil===null ? (lang==='zh' ? '无可用瞄具刻度' : 'No available sight scale') : `${Math.round(result.distance)} m · ${mil.toFixed(1)} MIL`));
+    if(mil!==null)sight.dataset.aimMil=mil;
     const compass=svg('g',{class:'sight-compass'});
     compass.append(svg('text',{class:'sight-unit',x:700,y:top+20,'text-anchor':'middle'},'RNG'),svg('text',{class:'sight-unit',x:1350,y:top+20,'text-anchor':'middle'},'MIL'));
     for(let angle=Math.ceil((center-45)/3)*3;angle<=center+45;angle+=3) {
@@ -145,8 +159,8 @@ function update() {
     sight.append(svg('path',{class:'sight-reticle',d:'M1024 464V512 M1002 512h44 M1024 688V640 M1002 640h44'}));
     sight.append(svg('path',{class:'sight-brackets',d:'M976 542h-16v68h16 M1072 542h16v68h-16 M1022 569l-5 7 5 7 M1026 569l5 7-5 7'}));
     if(mil!==null) {
-      for(let value=first;value<=first+100;value+=50) {
-        const range=mortarRange(value), y=576+(value-mil)*2.18;
+      for(let value=first;value<=first+2*step;value+=step) {
+        const range=rangeAt(value), y=576+(value-mil)*spacing;
         const row=svg('g',{'data-mil':value});
         row.append(svg('text',{x:726,y:y+6,'text-anchor':'end'},range===null?'---':`${range}M`),svg('text',{x:1322,y:y+6},range===null?'---':String(value)));
         row.append(svg('path',{class:'sight-tick',d:`M736 ${y-10}v20 M736 ${y}h20 M1312 ${y-10}v20 M1312 ${y}h-20`}));
@@ -157,7 +171,7 @@ function update() {
     }
     $('distance-ruler').append(sight);
   }
-  $('weapon-range').textContent = `${weapons[weaponId].min}–${weapons[weaponId].max} m`;
+  $('weapon-range').textContent = `${isSph2?"≈":""}${Math.round(weapons[weaponId].min)}–${weapons[weaponId].max} m`;
   $('saved-count').textContent = saved.filter(p => p.mapId === mapId).length;
   roadRoute=!compactOverlay&&navigation&&roadGraphs[mapId]&&origin&&target ? findRoadRoute(roadGraphs[mapId],origin,target) : null;
   $('navigation').setAttribute('aria-pressed',String(navigation));

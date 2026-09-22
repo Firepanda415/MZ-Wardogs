@@ -85,3 +85,8 @@ footer{min-height:20px}
 .navigation-control button{padding:4px 6px;gap:4px;font-size:12px}
 .navigation-control .icon{width:16px;height:16px}
 :lang(zh) #navigation span{width:2em;white-space:normal;line-height:1.2}
+
+.mil-solutions{grid-column:1/-1;font-size:12px;line-height:1.5;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+.mil-solutions[hidden]{display:none}
+
+.mil-solutions>span{display:block;white-space:nowrap}
