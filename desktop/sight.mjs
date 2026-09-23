@@ -50,8 +50,7 @@ function render(state){
   }
   add('text',{class:'heading',x:width/2,y:260,'text-anchor':'middle'},`目标方位 ${s.bearing===null?'—':s.bearing.toFixed(1)+'°'}`);
   add('text',{class:'side-heading',x:left-38,y:580,'text-anchor':'end'},`距离 ${Math.round(s.distance)} m`);
-  add('text',{class:'side-heading',x:right+38,y:580},`MIL ${mil.toFixed(1)}`);
-  if(mils.length>1)add('text',{class:'side-heading',x:right+38,y:635},`另一组 ${mils[1].toFixed(1)} MIL`);
+  add('text',{class:'side-heading',x:right+38,y:580},isSph2?mils.map(value=>`${Number(value.toFixed(1))}MIL`).join('/'):`MIL ${mil.toFixed(1)}`);
   for(let value=first;value<=first+2*step;value+=step){
     const cy=centerY+(value-mil)*pixelsPerMil*c.scale;
     add('path',{class:'ticks','data-mil':value,d:`M${left} ${cy-18.75}v37.5 M${left} ${cy}h37.5 M${right} ${cy-18.75}v37.5 M${right} ${cy}h-37.5`});

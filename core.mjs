@@ -20,6 +20,7 @@ export const landmarks = [
   {id:'stadium',mapId:'ozeti',x:97.72,y:65.43,zh:'体育场',en:'Stadium',presetVersion:2},
   {id:'pool-diving-platform',mapId:'ozeti',x:100.04,y:65.49,zh:'泳池跳台',en:'Pool Diving Platform',presetVersion:3},
   {id:'southwest-church',mapId:'bakurani',x:79.16,y:67.47,zh:'西南教堂',en:'Southwest Church',presetVersion:4},
+  {id:'bridge',mapId:'ozeti',x:98.68,y:61.00,zh:'桥',en:'Bridge',presetVersion:5},
 ];
 // Observed match circles measured from screenshots; not a guarantee for every match.
 export const controlZones = {bakurani: [

@@ -62,7 +62,7 @@ node scripts/vendor-maps.mjs --verify
 - 距离数字在射程内为绿色，过近 / 超射程为红色，不再显示射程状态文字。实线最大射程圈、虚线最小射程圈以自己为中心；只填色两圈之间的有效射程，内圈过近区域与外圈之外不填色。
 - 「展开地图」收起计算与输入，保留位置与缩放；仍可选择地图。
 - 收藏使用 localStorage（比 cookie 更适合不需要服务器的本地数据），按地图分类；可以命名、载入自己 / 目标、删除和限时撤销。清除网站数据会清除收藏。
-- Control Zone 内的预设塔位和地标默认加入收藏：Bakurani 5 个、Ozeti 3 个、Zestafona 2 个。更新后会自动补齐默认点位，同坐标收藏不重复添加；删除后刷新不会重新出现，清除网站数据后会恢复默认收藏。
+- 所有预设塔位和地标默认加入收藏：Bakurani 8 个、Ozeti 8 个、Zestafona 3 个。更新后会自动补齐新增默认点位，同坐标收藏不重复添加。删除后刷新不会重新出现，清除网站数据后会恢复默认收藏。
 - 键盘：地图聚焦后方向键平移，+/− 缩放；放置模式下 Enter 放在中心。原生对话框支持 Escape 关闭。
 
 ## 道路导航 · Bakurani / Ozeti / Zestafona
@@ -112,6 +112,7 @@ node scripts/vendor-maps.mjs --verify
 | Ozeti | 山顶教堂 / Hilltop Church | 101.19 | 63.00 |
 | Ozeti | 体育场 / Stadium | 97.72 | 65.43 |
 | Ozeti | 泳池跳台 / Pool Diving Platform | 100.04 | 65.49 |
+| Ozeti | 桥 / Bridge | 98.68 | 61.00 |
 
 ### Control Zone
 
