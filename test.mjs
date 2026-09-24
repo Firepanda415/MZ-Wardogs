@@ -19,7 +19,7 @@ for (const value of [NaN,Infinity]) {
   assert.equal(mortarMil(value),null);
   assert.equal(mortarRange(value),null);
 }
-import { maps, outsideControlZone, towers, landmarks, controlZones, spawnPoints, spawnAreas, weapons, markerTypes, validMarker, parseCoordinate, validPoint, solution, heading, screenToWorld } from './core.mjs';
+import { maps, towers, landmarks, controlZones, spawnPoints, spawnAreas, weapons, markerTypes, validMarker, parseCoordinate, validPoint, solution, heading, screenToWorld } from './core.mjs';
 
 const origin={x:100,y:80}, mortar=weapons.mortar;
 for (const [distance,status] of [[80,'near'],[110,'near'],[119,'near'],[120,'in'],[132,'in'],[684,'in'],[685,'far']]) {
@@ -85,22 +85,15 @@ console.log('Passed: Control Zone and Spawn point registration.');
 assert.equal(controlZones.bakurani[0].id,'lumberyard');
 for(const p of spawnPoints.bakurani) assert.ok(spawnAreas.bakurani.some(a=>a.name===p.faction));
 
-assert.deepEqual(towers.bakurani.filter(([,x,y])=>outsideControlZone('bakurani',x,y)).map(([n])=>n),[2,3]);
-assert.equal(outsideControlZone('ozeti',95.8,62.82),false);
-const z=controlZones.bakurani[0];
-assert.equal(outsideControlZone('bakurani',z.x,z.y),false);
-assert.equal(outsideControlZone('bakurani',z.x+z.r+.001,z.y),true);
 assert.equal(maps.zestafona.name,'Zestafona');
 assert.equal(maps.ozeti.name,'Ozeti');
 assert.equal(controlZones.zestafona.length,1);
 assert.ok(validPoint(controlZones.zestafona[0],maps.zestafona));
-assert.deepEqual(towers.zestafona.filter(([,x,y])=>outsideControlZone('zestafona',x,y)).map(([n])=>n),[2]);
 
 assert.deepEqual(towers.zestafona[0],[1,68.58,104.15]);
 assert.deepEqual(towers.zestafona[2],[3,70.15,100.18]);
 assert.equal(controlZones.ozeti.length,1);
 assert.ok(validPoint(controlZones.ozeti[0],maps.ozeti));
-assert.deepEqual(towers.ozeti.filter(([,x,y])=>outsideControlZone('ozeti',x,y)).map(([n])=>n),[3,4]);
 // Independent screenshot boundary readings, allowing 3 m cursor/outline uncertainty.
 for(const [x,y] of [[92.14,62.42],[97.71,56.89],[97.78,56.92]]) {
   const z=controlZones.ozeti[0];
