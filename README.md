@@ -185,6 +185,8 @@ Bakurani 出生区依据 `20260915093804_1.jpg` 至 `20260915093923_1.jpg` 中�
 | SPH-2 距离 / MIL 与射程 | 2026-09-22 的 73 张游戏截图；[完整刻度与限位测量](docs/sph2-scale.md)。 |
 | 地图瓦片 | 从上游地图配置中的 `assets.wardogs-artillery.com/releases/assets-v1/` 资源地址一次性取得，原样保存在 [assets/maps/](assets/maps/)，用于描路和校对。网页与桌面加载 [assets/maps-display/](assets/maps-display/) 中的压缩副本。原图来源与 SHA-256 见[原图清单](assets/maps/manifest.json)，压缩参数和文件校验值见[显示资源清单](assets/maps-display/manifest.json)。 |
 
+本项目的原创网页代码、桌面端代码和文档采用 [MITNC-1.0](LICENSE)。授权范围不含第三方数据、地图、游戏素材和截图。
+
 上游原创代码采用 [MIT License](https://github.com/apollyon-sys/wardogs-calculator/blob/ef7cf2d8cb637532b1595b634b87469be6f507b4/LICENSE)；版权声明与许可证全文保留在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。WARDOGS 地图影像及其他游戏素材归 BULKHEAD / 相应权利人所有，不属于该 MIT 许可范围。
 
 欢迎体验 Apollyon 的 [原站](https://wardogs-artillery.com/) 与 [移动端](https://wardogs-artillery.com/mobile/)，其中包含团队协作、弹道和更多地图工具。本项目聚焦距离、方位与地图标记，由本仓库维护者独立维护。
@@ -278,7 +280,7 @@ MIL 在此沿用游戏标签；毫弧度（mrad）是角度单位，1 mrad = 0.0
 这些设置只影响线上分发，本地断网运行不依赖 Cloudflare。
 
 
-自托管时复制 `index.html`、`style.css`、`app.js`、`core.mjs`、`map-assets.mjs`、`roads-bakurani.mjs`、`roads-ozeti.mjs`、`roads-zestafona.mjs`、`routing.mjs`、`favicon.svg`、`THIRD_PARTY_NOTICES.md`、`docs/road-review-3d.json` 和完整的 `assets/maps-display/` 目录到任意静态 HTTP 服务即可。无需 API、上游 CDN、安装依赖或构建步骤。`scripts/vendor-maps.mjs` 是维护用的一次性下载器，正常使用与部署不需要运行；无参数执行会访问原始来源，跳过已经通过校验的文件。
+自托管时复制 `index.html`、`style.css`、`app.js`、`core.mjs`、`map-assets.mjs`、`roads-bakurani.mjs`、`roads-ozeti.mjs`、`roads-zestafona.mjs`、`routing.mjs`、`favicon.svg`、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`docs/road-review-3d.json` 和完整的 `assets/maps-display/` 目录到任意静态 HTTP 服务即可。无需 API、上游 CDN、安装依赖或构建步骤。`scripts/vendor-maps.mjs` 是维护用的一次性下载器，正常使用与部署不需要运行它。无参数执行会访问原始来源，跳过已经通过校验的文件。
 
 ## 已验证
 

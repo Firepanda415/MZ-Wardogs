@@ -18,7 +18,7 @@ await cp(hotkeys,join(dest,'Hotkeys.exe'));
 const manifest=JSON.parse(await readFile(join(here,'package.json'),'utf8'));
 await writeFile(join(dest,'package.json'),JSON.stringify({name:manifest.name,productName:manifest.productName,version:manifest.version,main:'main.cjs'}));
 const web=join(dest,'web');await mkdir(join(web,'desktop'),{recursive:true});
-for(const file of ['index.html','app.js','style.css','core.mjs','map-assets.mjs','routing.mjs','roads-bakurani.mjs','roads-ozeti.mjs','roads-zestafona.mjs','favicon.svg','THIRD_PARTY_NOTICES.md'])await cp(join(root,file),join(web,file));
+for(const file of ['index.html','app.js','style.css','core.mjs','map-assets.mjs','routing.mjs','roads-bakurani.mjs','roads-ozeti.mjs','roads-zestafona.mjs','favicon.svg','LICENSE','THIRD_PARTY_NOTICES.md'])await cp(join(root,file),join(web,file));
 await mkdir(join(web,'docs'),{recursive:true});
 await cp(join(root,'docs','road-review-3d.json'),join(web,'docs','road-review-3d.json'));
 for(const file of ['overlay.css','sight.html','sight.css','sight.mjs'])await cp(join(here,file),join(web,'desktop',file));

@@ -62,4 +62,4 @@ Release ZIP 是构建时的离线快照，不会随线上网页自动更新。�
 
 `npm test` 使用独立临时档案，实开窗口检查本地资源、路由、数据传递、截图刻度、隐藏/显示、透明度和快捷键，不改用户收藏。
 
-窗口能力使用 [Electron BrowserWindow](https://www.electronjs.org/docs/latest/api/browser-window)，本地资源通过 [protocol.handle](https://www.electronjs.org/docs/latest/api/protocol) 加载。Electron/Chromium 的许可证包含在便携目录，地图归属见 `resources/app/web/THIRD_PARTY_NOTICES.md`。
+窗口能力使用 [Electron BrowserWindow](https://www.electronjs.org/docs/latest/api/browser-window)，本地资源通过 [protocol.handle](https://www.electronjs.org/docs/latest/api/protocol) 加载。便携版在 `resources/app/web/LICENSE` 中附带本项目的 MITNC-1.0 许可。Electron/Chromium 的许可证包含在便携目录，地图归属见 `resources/app/web/THIRD_PARTY_NOTICES.md`。
